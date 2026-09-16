@@ -20,7 +20,6 @@ PAYLOAD = {
     "limit": 500,                            # assez pour couvrir toutes les H100 disponibles
     "type": "on-demand",                     # pas d'interruptible (le périmètre l'exclut)
     "gpu_name": {"eq": "H100 SXM"},          # nom exact côté Vast — à vérifier au 1er run
-    "verified": {"eq": True},                # machines certifiées par Vast
     "rentable": {"eq": True},                # effectivement louables
     "rented": {"eq": False},                 # pas déjà occupées
 }
@@ -45,6 +44,7 @@ for o in offers:
         "offer_id": o.get("id"),                      # identifiant de l'offre
         "machine_id": o.get("machine_id"),            # identifiant de la machine physique (dédoublonnage)
         "host_id": o.get("host_id"),                  # identifiant du loueur (qui fixe le prix)
+        "verified": o.get("verified"),                # True si l'hôte est certifié Vast (filtre à l'analyse)
         "gpu_name": o.get("gpu_name"),                # contrôle : doit être une H100
         "num_gpus": o.get("num_gpus"),                # nb de GPU dans la machine
         "dph_total": o.get("dph_total"),              # $/heure pour toute la machine
