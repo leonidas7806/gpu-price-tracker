@@ -1,37 +1,40 @@
-# .github/workflows/collect.yml
-# Lance collect_vast.py chaque jour et commite le CSV dans le repo.
-
 name: collect-gpu-prices
 
 on:
+  # tous les jours à 12:00 UTC
   schedule:
-    - cron: "0 12 * * *"        # tous les jours à 12:00 UTC (14:00 Paris en été)
-  workflow_dispatch:            # bouton "Run workflow" pour tester à la main
+    - cron: "0 12 * * *"
+  # bouton "Run workflow" pour lancer à la main
+  workflow_dispatch:
 
 permissions:
-  contents: write               # nécessaire pour que le job puisse commiter
+  contents: write
 
 jobs:
   collect:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4              # récupère le repo (et le CSV existant)
+      # récupère le repo et le CSV existant
+      - uses: actions/checkout@v4
 
+      # installe Python
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - run: pip install requests pandas       # seules dépendances du script
+      # dépendances du script
+      - run: pip install requests pandas
 
-      - run: python collect_vast.py            # la collecte
+      # la collecte, avec la clé lue depuis les Secrets
+      - run: python collect_vast.py
         env:
-          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}   # clé stockée dans Settings > Secrets
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
 
+      # commit du CSV seulement s'il a changé
       - name: Commit du CSV
         run: |
           git config user.name "gpu-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet || git commit -m "collect $(date -u +%F)"   # commit seulement s'il y a du nouveau
+          git diff --cached --quiet || git commit -m "collect $(date -u +%F)"
           git push
-
