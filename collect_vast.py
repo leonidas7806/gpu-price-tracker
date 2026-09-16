@@ -13,7 +13,7 @@ import pandas as pd            # mise en tableau + écriture CSV
 # --- 1. Config -------------------------------------------------------------
 API_URL = "https://console.vast.ai/api/v0/bundles"   # endpoint "search offers"
 API_KEY = os.environ["VAST_API_KEY"]                  # secret GitHub Actions, jamais dans le code
-CSV_PATH = "data/vast_h100.csv"                       # fichier d'historique commité dans le repo
+CSV_PATH = "data/vast_h100_v2.csv"                    # v2 : ajoute machine_id/host_id ; l'ancien CSV reste en archive
 
 # Filtre : H100 80GB (SXM), on-demand uniquement, machines vérifiées et louables
 PAYLOAD = {
@@ -43,6 +43,8 @@ for o in offers:
         "timestamp_utc": ts,                          # date de collecte
         "platform": "vast",                           # utile quand on ajoutera RunPod/Lambda
         "offer_id": o.get("id"),                      # identifiant de l'offre
+        "machine_id": o.get("machine_id"),            # identifiant de la machine physique (dédoublonnage)
+        "host_id": o.get("host_id"),                  # identifiant du loueur (qui fixe le prix)
         "gpu_name": o.get("gpu_name"),                # contrôle : doit être une H100
         "num_gpus": o.get("num_gpus"),                # nb de GPU dans la machine
         "dph_total": o.get("dph_total"),              # $/heure pour toute la machine
