@@ -60,3 +60,20 @@ print(f"{len(df)} offres H100 collectées à {ts}")   # log lisible dans GitHub 
 os.makedirs("data", exist_ok=True)             # crée le dossier au 1er run
 first_run = not os.path.exists(CSV_PATH)       # en-tête seulement si le fichier n'existe pas
 df.to_csv(CSV_PATH, mode="a", header=first_run, index=False)   # on ajoute, on n'écrase jamais
+# --- 5. Garde-fou : 0 offre = échec (déclenche l'email d'alerte) -----------
+if df.empty:                                             # aucune offre renvoyée par l'API
+    raise SystemExit("0 offre H100 : filtre ou API à vérifier")   # le run passe en rouge
+
+# --- 6. Récap dans la page du run GitHub Actions ---------------------------
+summary_path = os.environ.get("GITHUB_STEP_SUMMARY")     # fichier fourni par GitHub (absent en local)
+if summary_path:                                         # on n'écrit le récap que sur GitHub
+    machines = df.drop_duplicates("machine_id")          # 1 ligne par machine physique
+    prix = machines["dph_per_gpu"]                       # prix $/h par GPU, dédoublonnés
+    with open(summary_path, "a") as f:                   # "a" = ajout au résumé du run
+        f.write(f"## Récap H100 Vast.ai — {ts}\n\n")                         # titre
+        f.write(f"- Offres : {len(df)} | Machines : {len(machines)}\n")      # volume
+        f.write(f"- Prix/GPU min : {prix.min():.2f} $/h\n")                  # moins cher
+        f.write(f"- Prix/GPU médian : {prix.median():.2f} $/h\n")            # milieu du marché
+        f.write(f"- Prix/GPU max : {prix.max():.2f} $/h\n")                  # plus cher
+        f.write(f"- Dispersion max/min : x{prix.max() / prix.min():.2f}\n")  # ce que l'indice efface
+        f.write(f"- Pays : {', '.join(sorted(machines['geolocation'].dropna().unique()))}\n")  # couverture
