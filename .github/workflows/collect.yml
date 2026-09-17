@@ -3,7 +3,7 @@ name: collect-gpu-prices
 on:
   # tous les jours à 12:00 UTC
   schedule:
-    - cron: "0 12 * * *"
+        - cron: "17 12 * * *"
   # bouton "Run workflow" pour lancer à la main
   workflow_dispatch:
 
