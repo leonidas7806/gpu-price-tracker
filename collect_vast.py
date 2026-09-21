@@ -44,7 +44,7 @@ for o in offers:
         "offer_id": o.get("id"),                      # identifiant de l'offre
         "machine_id": o.get("machine_id"),            # identifiant de la machine physique (dédoublonnage)
         "host_id": o.get("host_id"),                  # identifiant du loueur (qui fixe le prix)
-               "verified": o.get("verification", o.get("verified")),   # statut Vast ("verified"/"unverified") ; 2e nom en secours               # True si l'hôte est certifié Vast (filtre à l'analyse)
+        "verified": o.get("verification", o.get("verified")),   # statut Vast ("verified"/"unverified") ; 2e nom en secours               # True si l'hôte est certifié Vast (filtre à l'analyse)
         "gpu_name": o.get("gpu_name"),                # contrôle : doit être une H100
         "num_gpus": o.get("num_gpus"),                # nb de GPU dans la machine
         "dph_total": o.get("dph_total"),              # $/heure pour toute la machine
