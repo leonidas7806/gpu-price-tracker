@@ -1,0 +1,45 @@
+name: collect-runpod-b200
+
+on:
+  # 10 minutes après la collecte H100 (12:17 / 18:43), 5 après Vast B200 pour éviter les pushs simultanés
+  schedule:
+    - cron: "27 12 * * *"
+    - cron: "53 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests pandas
+
+      - run: python collect_runpod_b200.py
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+
+      # commit de ce CSV seulement ; 3 essais de pull --rebase + push si un autre workflow a poussé entre-temps
+      - name: Commit du CSV
+        run: |
+          git config user.name "gpu-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/runpod_b200.csv
+          git diff --cached --quiet || git commit -m "collect runpod b200 $(date -u +%F)"
+          for i in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            echo "Push refusé (essai $i/3), nouvel essai dans $((i * 5)) s"
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "Échec du push après 3 essais"
+          exit 1
