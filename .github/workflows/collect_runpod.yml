@@ -28,7 +28,10 @@ jobs:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
 
       # commit du CSV seulement s'il a changé ; pull --rebase évite le conflit avec le bot Vast
+      # if: toujours exécuté, même si l'étape précédente a échoué (garde-fou "3 relevés vides")
+      # -> la ligne vide déjà écrite sur le runner doit être committée avant que le job ne finisse en échec
       - name: Commit du CSV
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "gpu-bot"
           git config user.email "bot@users.noreply.github.com"

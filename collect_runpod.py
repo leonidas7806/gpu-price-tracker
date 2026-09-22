@@ -70,11 +70,19 @@ for cloud in ("secure", "community"):                           # les deux offre
 df = pd.DataFrame(rows)
 print(df.to_string(index=False))           # visible dans les logs du run
 
-# --- 5. Garde-fou : aucun prix = échec (déclenche l'email) -----------------
-if df["price_per_gpu_h"].isna().all():
-    raise SystemExit("Aucun prix RunPod récupéré")
+# --- 5. Persistance : ce relevé secure est-il vide, et le précédent l'était-il aussi ? -----
+# (community n'a jamais de prix par conception chez RunPod, on ne le compte pas)
+# Seuil à 2 relevés vides d'affilée : le H100 est un GPU très demandé, 2 runs/jour ->
+# attendre 3 relevés (jusqu'à 36 h) avant d'alerter serait trop tard.
+N_ALERT = 2
+secure_price = next(r["price_per_gpu_h"] for r in rows if r["cloud_type"] == "secure")
+current_secure_empty = pd.isna(secure_price)
+prev_secure_empty = []                                        # état avant ce run (CSV pas encore écrit)
+if os.path.exists(CSV_PATH):
+    hist = pd.read_csv(CSV_PATH)
+    prev_secure_empty = hist[hist["cloud_type"] == "secure"]["price_per_gpu_h"].tail(N_ALERT - 1).isna().tolist()
 
-# --- 6. Écriture CSV (append, en-tête au premier run seulement) ------------
+# --- 6. Écriture CSV (append) : toujours, même prix vide (le trou reste visible) ------------
 os.makedirs("data", exist_ok=True)
 df.to_csv(CSV_PATH, mode="a", header=not os.path.exists(CSV_PATH), index=False)
 
@@ -85,3 +93,10 @@ if summary_path:
         f.write(f"## Récap H100 RunPod — {ts}\n\n")
         for r in rows:
             f.write(f"- {r['cloud_type']} : {r['price_per_gpu_h']} $/h | stock {r['stock_status']}\n")
+        if current_secure_empty:
+            f.write("- **Aucun prix secure H100** (API OK) : ligne vide écrite\n")
+
+# --- 8. Garde-fou : N_ALERT relevés secure vides d'affilée (celui-ci + les précédents) = échec (email) ---
+# La ligne ci-dessus est déjà écrite/committée : seule l'alerte est déclenchée après coup.
+if current_secure_empty and len(prev_secure_empty) == N_ALERT - 1 and all(prev_secure_empty):
+    raise SystemExit(f"{N_ALERT} relevés H100 secure vides d'affilée : possible bug RunPod, vérifier")
