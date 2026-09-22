@@ -27,7 +27,10 @@ jobs:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
 
       # commit de ce CSV seulement ; 3 essais de pull --rebase + push si un autre workflow a poussé entre-temps
+      # if: toujours exécuté, même si l'étape précédente a échoué (garde-fou "3 relevés vides")
+      # -> la ligne vide déjà écrite sur le runner doit être committée avant que le job ne finisse en échec
       - name: Commit du CSV
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "gpu-bot"
           git config user.email "bot@users.noreply.github.com"

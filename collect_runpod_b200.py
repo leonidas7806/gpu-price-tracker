@@ -77,16 +77,33 @@ for cloud in ("secure", "community"):
 df = pd.DataFrame(rows)
 print(df.to_string(index=False))
 
-# --- 5. Écriture CSV (append) : pas de garde-fou, un trou de prix reste visible
+# --- 5. Persistance : ce relevé secure est-il vide, et les 2 précédents l'étaient-ils aussi ? ---
+# (community n'a jamais de prix par conception chez RunPod, on ne le compte pas)
+# Seuil à 3 relevés vides d'affilée : le B200 peut réellement manquer de stock (contrairement
+# au H100), donc on laisse plus de marge avant d'alerter.
+N_ALERT = 3
+secure_price = next((r["price_per_gpu_h"] for r in rows if r["cloud_type"] == "secure"), None)
+current_secure_empty = pd.isna(secure_price)
+prev_secure_empty = []                                        # état avant ce run (CSV pas encore écrit)
+if os.path.exists(CSV_PATH):
+    hist = pd.read_csv(CSV_PATH)
+    prev_secure_empty = hist[hist["cloud_type"] == "secure"]["price_per_gpu_h"].tail(N_ALERT - 1).isna().tolist()
+
+# --- 6. Écriture CSV (append) : pas de garde-fou, un trou de prix reste visible
 os.makedirs("data", exist_ok=True)
 df.to_csv(CSV_PATH, mode="a", header=not os.path.exists(CSV_PATH), index=False)
 
-# --- 6. Récap dans la page du run ------------------------------------------
+# --- 7. Récap dans la page du run ------------------------------------------
 summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
 if summary_path:
     with open(summary_path, "a") as f:
         f.write(f"## Récap B200 RunPod — {ts}\n\n")
         for r in rows:
             f.write(f"- {r['cloud_type']} : {r['price_per_gpu_h']} $/h | stock {r['stock_status']}\n")
-        if df["price_per_gpu_h"].isna().all():
-            f.write("- **Aucun prix B200** (API OK) : lignes vides écrites\n")
+        if current_secure_empty:
+            f.write("- **Aucun prix secure B200** (API OK) : ligne vide écrite\n")
+
+# --- 8. Garde-fou : N_ALERT relevés secure vides d'affilée (celui-ci + les précédents) = échec (email) ---
+# La ligne ci-dessus est déjà écrite/committée : seule l'alerte est déclenchée après coup.
+if current_secure_empty and len(prev_secure_empty) == N_ALERT - 1 and all(prev_secure_empty):
+    raise SystemExit(f"{N_ALERT} relevés B200 secure vides d'affilée : possible bug RunPod, vérifier")
