@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: "27 12 * * *"
     - cron: "53 18 * * *"
+    - cron: "27 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install requests pandas
+      - run: pip install requests==2.34.2 pandas==3.0.6
 
       - run: python collect_runpod_b200.py
         env:
