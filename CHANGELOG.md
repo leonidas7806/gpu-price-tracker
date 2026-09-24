@@ -29,3 +29,4 @@ But : quand un chiffre surprend, savoir si ça vient du marché ou de moi.
 2026-09-24 | config   | état initial : Vast+RunPod H100 (cron 12:17/18:43 UTC), Vast B200 (12:22/18:48), RunPod B200 (12:27/18:53) ; garde-fous 2 relevés vides H100 / 3 B200
 2026-09-24 | config   | création du journal des interventions
 2026-09-24 | config   | cron Vast B200 12:22 -> 11:45 UTC
+2026-09-24 | anomalie | les 2 lignes precedentes : ligne cron B200 = test d'installation, aucune modif reelle ; le cron est reste 12:22/18:48/03:22 UTC
