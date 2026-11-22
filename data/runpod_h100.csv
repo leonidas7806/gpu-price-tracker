@@ -371,3 +371,5 @@ timestamp_utc,platform,gpu_id,gpu_name,cloud_type,price_per_gpu_h,stock_status,a
 2026-11-22T11:28:45+00:00,runpod,NVIDIA H100 80GB HBM3,H100 SXM,community,,,None
 2026-11-22T19:32:29+00:00,runpod,NVIDIA H100 80GB HBM3,H100 SXM,secure,4.39,High,None
 2026-11-22T19:32:29+00:00,runpod,NVIDIA H100 80GB HBM3,H100 SXM,community,,,None
+2026-11-22T23:51:34+00:00,runpod,NVIDIA H100 80GB HBM3,H100 SXM,secure,4.39,High,None
+2026-11-22T23:51:34+00:00,runpod,NVIDIA H100 80GB HBM3,H100 SXM,community,,,None
