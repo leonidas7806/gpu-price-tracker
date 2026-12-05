@@ -1,1 +1,14 @@
 .claude/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Clés API locales : ne jamais les committer
+.env
+.env.*
+
+# macOS
+.DS_Store

@@ -1,0 +1,4 @@
+# Mêmes versions que dans les workflows GitHub Actions (épinglées volontairement :
+# une mise à jour de librairie ne doit pas changer silencieusement les données)
+requests==2.34.2
+pandas==3.0.6
