@@ -567,3 +567,5 @@ timestamp_utc,platform,gpu_id,gpu_name,cloud_type,price_per_gpu_h,stock_status,a
 2026-12-25T23:13:27+00:00,runpod,NVIDIA B200,B200,community,,,None
 2026-12-26T10:22:01+00:00,runpod,NVIDIA B200,B200,secure,8.99,High,None
 2026-12-26T10:22:01+00:00,runpod,NVIDIA B200,B200,community,,,None
+2026-12-26T17:47:41+00:00,runpod,NVIDIA B200,B200,secure,8.99,High,None
+2026-12-26T17:47:41+00:00,runpod,NVIDIA B200,B200,community,,,None
